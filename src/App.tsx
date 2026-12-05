@@ -1,5 +1,4 @@
-import { lazy, Suspense, useState } from "react";
-import BootLoader from "./components/BootLoader";
+import { lazy, Suspense } from "react";
 import CursorWand from "./components/CursorWand";
 import ScrollProgress from "./components/ScrollProgress";
 import RoboCat from "./components/RoboCat";
@@ -13,22 +12,11 @@ import Terminal from "./components/Terminal";
 import Hobbies from "./components/Hobbies";
 import Footer from "./components/Footer";
 
-// Below-the-fold, image-heavy — split into its own chunk so first load stays lean.
 const Photography = lazy(() => import("./components/Photography"));
 
 export default function App() {
-  const [booted, setBooted] = useState(
-    () => sessionStorage.getItem("booted") === "1",
-  );
-
-  const finishBoot = () => {
-    sessionStorage.setItem("booted", "1");
-    setBooted(true);
-  };
-
   return (
     <>
-      {!booted && <BootLoader onDone={finishBoot} />}
       <CursorWand />
       <ScrollProgress />
       <RoboCat />
@@ -42,9 +30,11 @@ export default function App() {
           <Skills />
           <Terminal />
           <Hobbies />
-          <Suspense fallback={<div className="h-96" />}>
-            <Photography />
-          </Suspense>
+          <section id="photography" className="mx-auto max-w-6xl px-6 py-28">
+            <Suspense fallback={<div className="h-96" />}>
+              <Photography />
+            </Suspense>
+          </section>
         </main>
         <Footer />
       </div>

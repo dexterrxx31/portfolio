@@ -1,31 +1,18 @@
-# Photography drop-in folder
+# Photo gallery
 
-Put your photo files in **this folder** (`public/photos/`), then reference them
-in `src/data/photos.ts` by setting the `src` field to the filename.
-
-## Steps
-
-1. Copy an image here, e.g. `public/photos/street-01.jpg`.
-2. Open `src/data/photos.ts` and add/edit an entry:
+1. Copy a JPEG or WebP image into `public/photos/`.
+2. Export a 640 px wide WebP thumbnail into `public/photos/thumbs/`. Use the actual thumbnail width and height in the entry so the gallery reserves its space.
+3. Add an entry in `src/data/photos.ts`.
 
    ```ts
    {
-     src: "street-01.jpg",      // <-- filename in public/photos/
+     src: "street-01.jpg",
+     thumbnail: { src: "street-01.webp", width: 640, height: 480 },
      title: "Neon Alley",
-     location: "Delhi, IN",
-     meta: "ƒ/1.8 · 1/60 · ISO 800 · 35mm",
-     size: "tall",              // "tall" | "wide" | "normal" (optional)
+     caption: "A side street in Delhi at night.",
    },
    ```
 
-3. Save. That's it — no component changes needed.
+The gallery loads the thumbnail on scroll and opens the original in the lightbox. Entries without a thumbnail still work. Entries without `src` show a labeled placeholder.
 
-## Tips
-
-- **Format:** `.jpg` or `.webp` (webp is smaller). Keep each image under ~500 KB
-  for fast loading on mobile.
-- **Size:** ~1600px on the long edge is plenty for the gallery + lightbox.
-- Entries **without** a `src` render as labeled placeholder tiles, so you can
-  add photos gradually.
-- `size: "tall"` makes a tile span two rows; `"wide"` spans two columns — mix
-  them for a magazine-style masonry layout.
+`cwebp -q 78 -resize 640 0 public/photos/street-01.jpg -o public/photos/thumbs/street-01.webp`

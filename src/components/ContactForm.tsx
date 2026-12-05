@@ -52,7 +52,7 @@ export default function ContactForm() {
       transition={{ duration: 0.6 }}
       className="mx-auto mt-12 max-w-xl text-left"
     >
-      <TerminalWindow title="riyan@portfolio: ~ — compose message">
+      <TerminalWindow title="riyan@portfolio: ~/compose">
         <form onSubmit={onSubmit} className="space-y-4 p-5" noValidate>
           <p className="font-mono text-xs text-slate-500">
             <span className="text-neon">$</span> mail -s "hello" riyan
@@ -114,7 +114,7 @@ export default function ContactForm() {
             <button
               type="submit"
               disabled={status === "sending"}
-              className="group relative flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-violet-500 px-6 py-2.5 font-mono text-sm font-semibold text-white transition-transform hover:scale-105 disabled:opacity-60"
+              className="group relative flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-violet-500 px-6 py-2.5 font-mono text-sm font-semibold text-void transition-transform motion-safe:hover:scale-105 disabled:opacity-60"
             >
               <Send size={15} />
               {status === "sending" ? "sending…" : "send message"}
@@ -124,8 +124,8 @@ export default function ContactForm() {
               <span className="flex items-center gap-1.5 font-mono text-xs text-green-400">
                 <CheckCircle2 size={15} />{" "}
                 {emailConfigured
-                  ? "message sent — I'll get back to you soon!"
-                  : "message composed — check your mail app"}
+                  ? "Message sent. I'll get back to you soon."
+                  : "Message composed. Check your mail app."}
               </span>
             )}
             {status === "error" && (

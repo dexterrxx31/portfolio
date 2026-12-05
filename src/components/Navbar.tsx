@@ -55,6 +55,7 @@ export default function Navbar() {
             <li key={s.id}>
               <a
                 href={`#${s.id}`}
+                aria-current={active === s.id ? "location" : undefined}
                 className={`rounded-md px-2.5 py-2 font-mono text-sm transition-colors ${
                   active === s.id
                     ? "text-neon"
@@ -98,6 +99,7 @@ export default function Navbar() {
             onClick={() => setOpen((o) => !o)}
             className="text-slate-300"
             aria-label="Toggle menu"
+            aria-expanded={open}
           >
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -117,6 +119,7 @@ export default function Navbar() {
               <li key={s.id}>
                 <a
                   href={`#${s.id}`}
+                  aria-current={active === s.id ? "location" : undefined}
                   onClick={() => setOpen(false)}
                   className={`block px-6 py-3 font-mono text-sm ${
                     active === s.id ? "text-neon" : "text-slate-300"

@@ -28,15 +28,20 @@ function TechTags({ tech }: { tech: string[] }) {
 }
 
 function ProjectLinks({ project }: { project: Project }) {
-  // stopPropagation so clicking a link doesn't also open the detail modal
-  const stop = (e: React.MouseEvent) => e.stopPropagation();
   return (
-    <div className="flex items-center gap-3">
+    <div className="relative z-[2] flex flex-wrap items-center gap-3">
+      {project.caseStudy && (
+        <a
+          href={`${import.meta.env.BASE_URL}${project.caseStudy}`}
+          className="rounded-md border border-neon/40 px-3 py-1.5 font-mono text-xs text-neon hover:bg-cyan-500/10"
+        >
+          Case study
+        </a>
+      )}
       <a
         href={project.repo}
         target="_blank"
         rel="noreferrer"
-        onClick={stop}
         aria-label={`${project.name} on GitHub`}
         className="text-slate-400 transition-colors hover:text-neon"
       >
@@ -47,7 +52,6 @@ function ProjectLinks({ project }: { project: Project }) {
           href={project.live}
           target="_blank"
           rel="noreferrer"
-          onClick={stop}
           aria-label={`${project.name} live site`}
           className="text-slate-400 transition-colors hover:text-neon"
         >
@@ -55,6 +59,22 @@ function ProjectLinks({ project }: { project: Project }) {
         </a>
       )}
     </div>
+  );
+}
+
+function ProjectTrigger({ name, onOpen }: { name: string; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        onOpen();
+      }}
+      className="cursor-pointer text-left after:absolute after:inset-0 after:z-[1] after:rounded-xl focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-neon"
+    >
+      {name}
+    </button>
   );
 }
 
@@ -68,7 +88,7 @@ export default function Projects() {
       <SectionHeading index="03" title="Projects" />
       <p className="mb-10 max-w-2xl text-muted">
         <span className="font-mono text-neon">$</span> click any project for the
-        full breakdown — architecture, stack &amp; links.
+        full breakdown, including architecture, stack and links.
       </p>
 
       {/* Flagship */}
@@ -79,17 +99,11 @@ export default function Projects() {
         transition={{ duration: 0.7 }}
       >
         <TiltCard className="glow-card group relative cursor-pointer overflow-hidden p-8 sm:p-10">
-          <button
-            type="button"
-            onClick={() => setActive(flagship)}
-            className="absolute inset-0 z-[1]"
-            aria-label={`View details for ${flagship.name}`}
-          />
           <div
             aria-hidden
             className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl"
           />
-          <div className="relative z-[2]">
+          <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="flex items-center gap-2 rounded-full border border-neon/40 bg-cyan-500/10 px-3 py-1 font-mono text-xs text-neon">
                 <Star size={12} /> Flagship project
@@ -103,7 +117,7 @@ export default function Projects() {
               </div>
               <div>
                 <h3 className="text-2xl font-bold text-white sm:text-3xl">
-                  {flagship.name}
+                  <ProjectTrigger name={flagship.name} onOpen={() => setActive(flagship)} />
                 </h3>
                 <p className="mt-1 font-mono text-sm text-violet-neon">
                   {flagship.tagline}
@@ -130,16 +144,10 @@ export default function Projects() {
             transition={{ duration: 0.6, delay: (i % 2) * 0.12 }}
           >
             <TiltCard className="glow-card group relative flex h-full cursor-pointer flex-col p-7">
-              <button
-                type="button"
-                onClick={() => setActive(project)}
-                className="absolute inset-0 z-[1]"
-                aria-label={`View details for ${project.name}`}
-              />
-              <div className="relative z-[2] flex items-start justify-between">
+              <div className="flex items-start justify-between">
                 <div>
                   <h3 className="text-xl font-bold text-white transition-colors group-hover:text-neon">
-                    {project.name}
+                    <ProjectTrigger name={project.name} onOpen={() => setActive(project)} />
                   </h3>
                   <p className="mt-1 font-mono text-xs text-violet-neon">
                     {project.tagline}
@@ -147,12 +155,10 @@ export default function Projects() {
                 </div>
                 <ProjectLinks project={project} />
               </div>
-              <p className="relative z-[2] mt-4 flex-1 text-sm leading-relaxed text-muted">
+              <p className="mt-4 flex-1 text-sm leading-relaxed text-muted">
                 {project.description}
               </p>
-              <div className="relative z-[2]">
-                <TechTags tech={project.tech} />
-              </div>
+              <TechTags tech={project.tech} />
             </TiltCard>
           </motion.div>
         ))}
@@ -180,9 +186,11 @@ export default function Projects() {
               className="group rounded-lg border border-line bg-white/[0.02] px-4 py-2.5 font-mono text-sm text-slate-400 transition-all hover:-translate-y-0.5 hover:border-neon/40 hover:text-neon"
             >
               {m.name}
-              <span className="ml-2 text-slate-600 transition-colors group-hover:text-neon">
-                ↗
-              </span>
+              <ExternalLink
+                aria-hidden
+                size={12}
+                className="ml-2 inline-block text-slate-600 transition-colors group-hover:text-neon"
+              />
             </a>
           ))}
           <a

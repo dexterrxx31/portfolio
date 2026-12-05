@@ -106,7 +106,7 @@ html {
   --color-surface: #eef2f8;
   --color-card: #ffffffb8;
   --color-line: #0f172a1a;
-  --color-neon: #0891b2;
+  --color-neon: #0e7490;
   --color-violet-neon: #7c3aed;
   --color-muted: #475569;
 
@@ -220,9 +220,12 @@ body {
 }
 
 /* ---- Magic-wand cursor ---- */
-html.wand-cursor,
-html.wand-cursor * {
+html.wand-cursor:not(:has(dialog[open])),
+html.wand-cursor:not(:has(dialog[open])) * {
   cursor: none !important;
+}
+html:has(dialog[open]) :is(.wand-cursor-el, .wand-spark) {
+  visibility: hidden;
 }
 .wand-cursor-el {
   position: fixed;

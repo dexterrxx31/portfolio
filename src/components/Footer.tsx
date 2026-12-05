@@ -47,7 +47,7 @@ export default function Footer() {
         <ContactForm />
 
         <p className="mt-12 mb-4 font-mono text-xs text-slate-600">
-          — or the old-fashioned way —
+          Or email me directly
         </p>
 
         <motion.a
@@ -56,7 +56,7 @@ export default function Footer() {
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.3 }}
           href={`mailto:${email}`}
-          className="group relative mt-9 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-violet-500 px-8 py-3.5 font-mono text-sm font-semibold text-white transition-transform hover:scale-105"
+          className="group relative mt-9 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-violet-500 px-8 py-3.5 font-mono text-sm font-semibold text-void transition-transform motion-safe:hover:scale-105"
         >
           <Mail size={16} /> {email}
           <span className="absolute inset-0 -z-10 rounded-lg bg-gradient-to-r from-cyan-500 to-violet-500 opacity-50 blur-lg transition-opacity group-hover:opacity-80" />

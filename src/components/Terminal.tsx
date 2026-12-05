@@ -14,7 +14,7 @@ const PROMPT = "riyan@portfolio:~$";
 const WELCOME: Entry = {
   prompt: "",
   lines: [
-    "Welcome to riyan-os. This is a real shell — try it.",
+    "Welcome to riyan-os.",
     "Type 'help' to see what I can do, or 'neofetch' for a system card.",
   ],
 };
@@ -74,10 +74,13 @@ export default function Terminal() {
         setHistIndex(next);
         setInput(cmdHistory[next]);
       }
-    } else if (e.key === "Tab") {
-      e.preventDefault();
-      const match = AUTOCOMPLETE.find((c) => c.startsWith(input.toLowerCase()));
-      if (match) setInput(match);
+    } else if (e.key === "Tab" && !e.shiftKey) {
+      const prefix = input.trim().toLowerCase();
+      const match = prefix && AUTOCOMPLETE.find((command) => command.startsWith(prefix));
+      if (match && match !== prefix) {
+        e.preventDefault();
+        setInput(match);
+      }
     }
   };
 
@@ -85,7 +88,7 @@ export default function Terminal() {
     <section id="terminal" className="mx-auto max-w-6xl px-6 py-28">
       <SectionHeading index="05" title="Terminal" />
       <p className="mb-8 max-w-2xl text-muted">
-        Not a screenshot — an actual shell. Poke around: <code className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-sm text-neon">help</code>,{" "}
+        Try <code className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-sm text-neon">help</code>,{" "}
         <code className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-sm text-neon">neofetch</code>,{" "}
         <code className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-sm text-neon">curl /api/about</code>.
       </p>
@@ -96,7 +99,7 @@ export default function Terminal() {
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.6 }}
       >
-        <TerminalWindow title="riyan@portfolio: ~ — bash" scanlines>
+        <TerminalWindow title="riyan@portfolio: ~/terminal" scanlines>
           <div
             ref={scrollRef}
             onClick={() => inputRef.current?.focus()}
@@ -130,7 +133,7 @@ export default function Terminal() {
                 autoCapitalize="none"
                 autoCorrect="off"
                 aria-label="Terminal input"
-                className="ml-2 flex-1 bg-transparent text-white caret-cyan-400 outline-none"
+                className="ml-2 min-w-0 flex-1 rounded-sm bg-transparent text-white caret-cyan-400 focus-visible:outline-2 focus-visible:outline-neon"
               />
             </div>
           </div>

@@ -1,123 +1,168 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Line } from "@react-three/drei";
-import * as THREE from "three";
+import { useEffect, useRef } from "react";
 
-const RADIUS = 2;
-const NODE_COUNT = 42;
-const NODE_SIZE = 0.027;
+type Point = readonly [x: number, y: number, z: number];
 
-interface Palette {
-  wire: string;
-  nodeA: string;
-  nodeB: string;
-  arc: string;
+const segmentCount = 48;
+const nodeCount = 42;
+const turn = 2 * Math.PI;
+
+function spherePoint(latitude: number, longitude: number): Point {
+  const ring = Math.cos(latitude);
+  return [ring * Math.cos(longitude), Math.sin(latitude), ring * Math.sin(longitude)];
 }
 
-const DARK: Palette = { wire: "#34d399", nodeA: "#34d399", nodeB: "#2dd4bf", arc: "#2dd4bf" };
-const LIGHT: Palette = { wire: "#0891b2", nodeA: "#0891b2", nodeB: "#7c3aed", arc: "#7c3aed" };
+const grid = [
+  ...[-60, -30, 0, 30, 60].map((latitude) =>
+    Array.from({ length: segmentCount + 1 }, (_, index) =>
+      spherePoint((latitude * Math.PI) / 180, (turn * index) / segmentCount),
+    ),
+  ),
+  ...Array.from({ length: 6 }, (_, longitude) =>
+    Array.from({ length: segmentCount + 1 }, (_, index) =>
+      spherePoint((turn * index) / segmentCount, (Math.PI * longitude) / 6),
+    ),
+  ),
+];
 
-/** Evenly distributed points on a sphere (fibonacci spiral). */
-function fibonacciSphere(count: number, radius: number) {
-  const pts: THREE.Vector3[] = [];
-  const phi = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < count; i++) {
-    const y = 1 - (i / (count - 1)) * 2;
-    const r = Math.sqrt(1 - y * y);
-    const theta = phi * i;
-    pts.push(new THREE.Vector3(Math.cos(theta) * r, y, Math.sin(theta) * r).multiplyScalar(radius));
-  }
-  return pts;
-}
+const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+const nodes = Array.from({ length: nodeCount }, (_, index) =>
+  spherePoint(Math.asin(1 - (2 * index) / (nodeCount - 1)), goldenAngle * index),
+);
 
-/** Great-circle-ish arc between two surface points, bulging slightly outward. */
-function arcPoints(a: THREE.Vector3, b: THREE.Vector3, bulge = 0.35, segments = 24) {
-  const out: THREE.Vector3[] = [];
-  for (let i = 0; i <= segments; i++) {
-    const t = i / segments;
-    const p = new THREE.Vector3().lerpVectors(a, b, t);
-    const lift = Math.sin(t * Math.PI) * bulge;
-    p.normalize().multiplyScalar(RADIUS + lift);
-    out.push(p);
-  }
-  return out;
-}
+const connections = nodes.slice(0, -3).flatMap((start, index) => {
+  if (index % 2 !== 0) return [];
+  const end = nodes[index + 3];
+  const points = Array.from({ length: 13 }, (_, step): Point => {
+    const ratio = step / 12;
+    const x = start[0] + (end[0] - start[0]) * ratio;
+    const y = start[1] + (end[1] - start[1]) * ratio;
+    const z = start[2] + (end[2] - start[2]) * ratio;
+    const radius = (1 + Math.sin(Math.PI * ratio) * 0.09) / Math.hypot(x, y, z);
+    return [x * radius, y * radius, z * radius];
+  });
+  return [points];
+});
 
-function Network({ palette }: { palette: Palette }) {
-  const group = useRef<THREE.Group>(null);
+function drawGlobe(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  angle: number,
+  wire: string,
+  accent: string,
+) {
+  const radius = Math.min(width * 0.44, height * 0.4, 390);
+  const sine = Math.sin(angle);
+  const cosine = Math.cos(angle);
+  const centerX = width / 2;
+  const centerY = height / 2;
 
-  const { nodes, arcs } = useMemo(() => {
-    const nodes = fibonacciSphere(NODE_COUNT, RADIUS);
-    const arcs: THREE.Vector3[][] = [];
-    // connect each node to its nearest few neighbours (dedup by index order)
-    for (let i = 0; i < nodes.length; i++) {
-      const dists = nodes
-        .map((n, j) => ({ j, d: nodes[i].distanceTo(n) }))
-        .filter((x) => x.j > i)
-        .sort((x, y) => x.d - y.d)
-        .slice(0, 1);
-      for (const { j } of dists) {
-        if (Math.random() > 0.4) arcs.push(arcPoints(nodes[i], nodes[j]));
+  const project = ([x, y, z]: Point) => {
+    const depth = z * cosine - x * sine;
+    const scale = radius / (1.15 - 0.15 * depth);
+    return [
+      centerX + (x * cosine + z * sine) * scale,
+      centerY - (y * 0.97 - depth * 0.24) * scale,
+      depth,
+    ];
+  };
+
+  function stroke(paths: Point[][], color: string, opacity: number) {
+    context.beginPath();
+    for (const path of paths) {
+      const [startX, startY] = project(path[0]);
+      context.moveTo(startX, startY);
+      for (let index = 1; index < path.length; index++) {
+        const [x, y] = project(path[index]);
+        context.lineTo(x, y);
       }
     }
-    return { nodes, arcs };
-  }, []);
+    context.globalAlpha = opacity;
+    context.strokeStyle = color;
+    context.stroke();
+  }
 
-  useFrame((state, delta) => {
-    if (!group.current) return;
-    group.current.rotation.y += delta * 0.12;
-    // subtle cursor parallax
-    const targetX = state.pointer.y * 0.35;
-    const targetZ = state.pointer.x * 0.15;
-    group.current.rotation.x += (targetX - group.current.rotation.x) * 0.04;
-    group.current.rotation.z += (targetZ - group.current.rotation.z) * 0.04;
-  });
-
-  return (
-    <group ref={group}>
-      {/* wireframe sphere */}
-      <mesh>
-        <icosahedronGeometry args={[RADIUS, 3]} />
-        <meshBasicMaterial color={palette.wire} wireframe transparent opacity={0.14} />
-      </mesh>
-
-      {/* glowing nodes */}
-      {nodes.map((p, i) => (
-        <mesh key={i} position={p}>
-          <sphereGeometry args={[NODE_SIZE, 8, 8]} />
-          <meshBasicMaterial color={i % 3 === 0 ? palette.nodeB : palette.nodeA} toneMapped={false} />
-        </mesh>
-      ))}
-
-      {/* connecting arcs */}
-      {arcs.map((pts, i) => (
-        <Line key={i} points={pts} color={palette.arc} lineWidth={1} transparent opacity={0.4} />
-      ))}
-    </group>
-  );
+  context.clearRect(0, 0, width, height);
+  stroke(grid, wire, 0.24);
+  stroke(connections, accent, 0.44);
+  for (const point of nodes) {
+    const [x, y, depth] = project(point);
+    context.beginPath();
+    context.arc(x, y, 1.5 + (depth + 1) * 0.7, 0, turn);
+    context.globalAlpha = 0.4 + (depth + 1) * 0.3;
+    context.fillStyle = accent;
+    context.fill();
+  }
 }
 
 export default function Globe() {
-  const [light, setLight] = useState(
-    () => typeof document !== "undefined" && document.documentElement.classList.contains("light"),
-  );
+  const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const el = document.documentElement;
-    const obs = new MutationObserver(() => setLight(el.classList.contains("light")));
-    obs.observe(el, { attributes: true, attributeFilter: ["class"] });
-    return () => obs.disconnect();
+    const canvas = ref.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+
+    const root = document.documentElement;
+    let width = 0;
+    let height = 0;
+    let angle = 0;
+    let wire = "";
+    let accent = "";
+    let visible = false;
+    let frame = 0;
+    let previousTime = 0;
+
+    function readPalette() {
+      const styles = getComputedStyle(root);
+      wire = styles.getPropertyValue("--color-neon").trim();
+      accent = styles.getPropertyValue("--color-violet-neon").trim();
+    }
+
+    const render = (time: number) => {
+      const elapsedSeconds = previousTime ? Math.min((time - previousTime) / 1000, 0.05) : 0;
+      previousTime = time;
+      angle = (angle + elapsedSeconds * 0.15) % turn;
+      if (width && height) drawGlobe(context, width, height, angle, wire, accent);
+      frame = requestAnimationFrame(render);
+    };
+
+    function updateAnimation() {
+      if (visible && !document.hidden) {
+        if (!frame) frame = requestAnimationFrame(render);
+      } else {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        previousTime = 0;
+      }
+    }
+
+    readPalette();
+    const themeObserver = new MutationObserver(readPalette);
+    themeObserver.observe(root, { attributes: true, attributeFilter: ["class"] });
+    const sizeObserver = new ResizeObserver(([entry]) => {
+      ({ width, height } = entry.contentRect);
+      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+    });
+    sizeObserver.observe(canvas);
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updateAnimation();
+    });
+    visibilityObserver.observe(canvas);
+    document.addEventListener("visibilitychange", updateAnimation);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", updateAnimation);
+      visibilityObserver.disconnect();
+      sizeObserver.disconnect();
+      themeObserver.disconnect();
+    };
   }, []);
 
-  return (
-    <div className="absolute inset-0" aria-hidden>
-      <Canvas
-        camera={{ position: [0, 0, 7], fov: 42 }}
-        dpr={[1, 2]}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      >
-        <Network palette={light ? LIGHT : DARK} />
-      </Canvas>
-    </div>
-  );
+  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />;
 }

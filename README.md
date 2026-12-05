@@ -1,41 +1,35 @@
-# Riyan Ahmad — Portfolio
+# Riyan Ahmad's Portfolio
 
-A modern, animation-heavy personal portfolio with a Linux/terminal aesthetic.
+Personal portfolio for Riyan Ahmad, a backend engineer working on broadcast and media systems.
 
-🔗 **Live:** https://dexterrxx31.github.io/portfolio/
+[Live portfolio](https://dexterrxx31.github.io/portfolio/)
 
-## Highlights
-
-- **3D hero** — a rotating WebGL wireframe network globe (react-three-fiber), lazy-loaded behind a Linux-style boot screen
-- **Playable terminal** — a real shell (`help`, `neofetch`, `curl /api/about`, `resume`, …)
-- **Light / dark themes** — Emerald Terminal (dark) & cyan/violet (light), persisted
-- **Fun touches** — magic-wand cursor, scroll-progress beam, and a lazy robo-cat that follows your pointer and naps when idle
-- Sections: About, Experience, Projects, Skills, Terminal, Hobbies, Photography (lightbox), Contact form + downloadable resume
-- Responsive down to iPhone 15; respects `prefers-reduced-motion`
-
-## Tech
-
-Vite · React + TypeScript · Tailwind CSS v4 · Framer Motion · three / @react-three/fiber · lucide-react
+The site includes an interactive terminal, an optional Linux-style boot sequence, a WebGL globe, persistent light and dark themes, a photo gallery, and a Web3Forms contact form. The cursor, scroll indicator, and robot cat respond to pointer or scroll activity.
 
 ## Develop
 
 ```bash
-npm install
-npm run dev      # local dev server
-npm run build    # production build → dist/
-npm run preview  # preview the production build
+npm ci
+npm run dev
+npm run build
+npm run preview
 ```
 
-## Editing content
+The browser tests exercise the production build.
 
-All content lives in typed data files — no component edits needed:
+```bash
+npx playwright install chromium --only-shell
+npm test
+```
 
-- `src/data/projects.ts` · `experience.ts` · `skills.ts` · `hobbies.ts` · `photos.ts` · `stats.ts`
-- Profile photo: drop `public/profile.jpg`
-- Photos: add images to `public/photos/` (see `public/photos/README.md`)
-- Resume: `public/resume.pdf`
+## Edit content
+
+- Update projects, experience, skills, hobbies, and photos in `src/data/`.
+- Replace the profile photo at `public/profile.png`.
+- Add gallery images using the steps in [the photo guide](public/photos/README.md).
+- Replace the downloadable resume at `public/resume.pdf`.
+- Edit the [showrunner case study](showrunner/index.html) and its media under `public/showrunner/`.
 
 ## Deploy
 
-Pushing to `master` triggers the GitHub Actions workflow
-(`.github/workflows/deploy.yml`) which builds and publishes to GitHub Pages.
+Pushes to `master` trigger the [GitHub Pages workflow](.github/workflows/deploy.yml). It builds the site, runs the Chromium suite, and publishes `dist/` after the checks pass.

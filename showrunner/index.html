@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050a08" />
+    <title>showrunner | Riyan Ahmad</title>
+    <meta name="description" content="How showrunner turns a media library and a schedule into a continuous HLS channel." />
+    <link rel="canonical" href="https://dexterrxx31.github.io/portfolio/showrunner/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="showrunner | Riyan Ahmad" />
+    <meta property="og:description" content="A backend case study on deterministic HLS playout, validated schedules, and pre-cut media." />
+    <meta property="og:url" content="https://dexterrxx31.github.io/portfolio/showrunner/" />
+    <meta property="og:image" content="https://dexterrxx31.github.io/portfolio/showrunner/poster.webp" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/src/index.css" />
+    <script>
+      if (localStorage.getItem("theme") === "light")
+        document.documentElement.classList.add("light");
+    </script>
+  </head>
+  <body>
+    <header class="border-b border-line">
+      <nav aria-label="Case study" class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-5 font-mono text-sm">
+        <a href="%BASE_URL%#projects" class="text-neon hover:underline">Back to projects</a>
+        <a href="https://github.com/dexterrxx31/showrunner" class="text-slate-300 hover:text-neon hover:underline">Source on GitHub</a>
+      </nav>
+    </header>
+    <main class="mx-auto max-w-5xl px-6 pt-12 pb-20 sm:pt-20">
+      <article>
+        <header class="max-w-3xl">
+          <h1 class="text-5xl leading-tight font-extrabold tracking-tight text-white sm:text-7xl">showrunner</h1>
+          <p class="mt-4 text-2xl font-semibold text-violet-neon">An AI-programmed linear TV channel</p>
+          <p class="mt-5 text-lg leading-relaxed text-muted">
+            I built showrunner to turn a library of videos into a continuous HLS channel.
+            Viewers joining at the same time should see the same programme, even if
+            their requests reach different servers or the channel has just restarted.
+          </p>
+        </header>
+
+        <figure class="mt-10">
+          <div class="term-window">
+            <div class="term-bar">
+              <span class="term-dot" style="background: #ff5f56" aria-hidden="true"></span>
+              <span class="term-dot" style="background: #ffbd2e" aria-hidden="true"></span>
+              <span class="term-dot" style="background: #27c93f" aria-hidden="true"></span>
+              <span class="ml-2 font-mono text-xs text-slate-500">showrunner demo player</span>
+            </div>
+            <video
+              aria-label="Showrunner demo player cycling through synthetic test patterns"
+              width="480"
+              height="270"
+              class="aspect-video w-full bg-black"
+              controls
+              playsinline
+              preload="none"
+              poster="/showrunner/poster.webp"
+            >
+              <source src="/showrunner/demo.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <figcaption class="mt-3 text-sm text-muted">
+            A capture of the demo channel playing across a join between two synthetic test patterns.
+          </figcaption>
+        </figure>
+
+        <section aria-labelledby="pipeline" class="mt-14">
+          <h2 id="pipeline" class="text-3xl font-bold text-white">From upload to playback</h2>
+          <ol class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <li class="rounded-xl border border-line bg-surface p-5">
+              <h3 class="font-semibold text-neon">1. Ingest</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">FFmpeg normalizes each upload and cuts it into HLS segments once.</p>
+            </li>
+            <li class="rounded-xl border border-line bg-surface p-5">
+              <h3 class="font-semibold text-neon">2. Schedule</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">A person or the AI director proposes a schedule. The API checks its timing and filler.</p>
+            </li>
+            <li class="rounded-xl border border-line bg-surface p-5">
+              <h3 class="font-semibold text-neon">3. Build playlist</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">The origin resolves the current time to a moving window of stored segments.</p>
+            </li>
+            <li class="rounded-xl border border-line bg-surface p-5">
+              <h3 class="font-semibold text-neon">4. Play</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">The HLS player fetches the listed segments. Discontinuity markers indicate joins between assets.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section aria-labelledby="timing" class="mt-14 max-w-3xl">
+          <h2 id="timing" class="text-3xl font-bold text-white">One clock, repeatable playlists</h2>
+          <p class="mt-4 leading-relaxed text-muted">
+            A manifest depends on the channel epoch, catalog, schedule, and current time.
+            Replicas given the same inputs independently choose the same segments. After
+            a restart, the origin derives its position from the clock again. That removes
+            the running counter that could otherwise drift over time.
+          </p>
+          <p class="mt-3 leading-relaxed text-muted">
+            The Python service owns ingest and schedule compilation. An optional Go
+            origin reads the compiled cycle snapshot. The Go tests compare its playlist
+            output byte for byte against fixtures from the Python renderer.
+          </p>
+        </section>
+
+        <section aria-labelledby="tradeoff" class="mt-10 max-w-3xl">
+          <h2 id="tradeoff" class="text-3xl font-bold text-white">The tradeoff</h2>
+          <p class="mt-4 leading-relaxed text-muted">
+            Pre-cut segments let the default origin serve playlists without re-encoding
+            video for each channel. Schedule boundaries follow segment boundaries.
+            For frame-accurate graphics burned into the image, showrunner also offers a
+            continuous FFmpeg mode with dedicated encoding work per channel.
+          </p>
+          <p class="mt-6 font-mono text-sm">
+            <a href="https://github.com/dexterrxx31/showrunner/blob/main/docs/architecture.md" class="text-neon underline underline-offset-4">Read the architecture notes</a>
+          </p>
+        </section>
+      </article>
+    </main>
+  </body>
+</html>
