@@ -4,7 +4,7 @@ Personal portfolio for Riyan Ahmad, a backend engineer working on broadcast and 
 
 [Live portfolio](https://dexterrxx31.github.io/portfolio/)
 
-The site includes an interactive terminal, an optional Linux-style boot sequence, a WebGL globe, persistent light and dark themes, a photo gallery, and a Web3Forms contact form. The cursor, scroll indicator, and robot cat respond to pointer or scroll activity.
+The site includes an interactive terminal, a rotating globe, persistent light and dark themes, a photo gallery, and a Web3Forms contact form. The cursor, scroll indicator, and robot cat respond to pointer or scroll activity.
 
 ## Develop
 

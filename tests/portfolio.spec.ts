@@ -12,23 +12,16 @@ test.beforeEach(async ({ context, baseURL }) => {
   );
 });
 
-test("first visit exposes projects and the resume with the boot sequence closed", async ({ page }) => {
+test("first visit exposes projects and the resume immediately", async ({ page }) => {
   await page.goto("./");
   const hero = page.locator("#hero");
   const projects = hero.getByRole("link", { name: "View Projects" });
   const resume = hero.getByRole("link", { name: "Download Resume" });
-  const boot = hero.getByRole("button", { name: "Show boot sequence" });
 
   await expect(hero.getByText("Backend Engineer · Python, Java, AWS")).toBeVisible();
   await expect(projects).toBeInViewport();
   await expect(resume).toBeInViewport();
-  await expect(boot).toHaveAttribute("aria-expanded", "false");
-  await expect(hero.getByText(/Booting riyan-os/)).toHaveCount(0);
-
-  await boot.press("Enter");
-  await expect(hero.getByText(/Reached target Multi-User System/)).toBeVisible();
-  await hero.getByRole("button", { name: "Hide boot sequence" }).press("Enter");
-  await expect(hero.getByText(/Booting riyan-os/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /boot sequence/i })).toHaveCount(0);
 
   await projects.click();
   await expect(page).toHaveURL(/#projects$/);

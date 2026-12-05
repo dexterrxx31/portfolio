@@ -1,8 +1,7 @@
-import { lazy, Suspense, useEffect, useId, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, Download } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
-import BootSequence from "./BootSequence";
 import TerminalWindow from "./TerminalWindow";
 import { useTypingEffect } from "../hooks/useTypingEffect";
 import { githubProfile, linkedinProfile } from "../data/projects";
@@ -41,10 +40,8 @@ function Avatar() {
 
 export default function Hero() {
   const typed = useTypingEffect(phrases);
-  const [bootOpen, setBootOpen] = useState(false);
   const [globeReady, setGlobeReady] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-  const bootId = useId();
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -135,18 +132,6 @@ export default function Hero() {
                 <span className="mr-2 text-violet-neon">&gt;</span>
                 <span>{typed}</span>
                 <span className="ml-0.5 inline-block h-4 w-2 bg-neon motion-safe:animate-blink" />
-              </div>
-              <button
-                type="button"
-                aria-controls={bootId}
-                aria-expanded={bootOpen}
-                onClick={() => setBootOpen((open) => !open)}
-                className="mt-2 rounded-sm py-1 text-slate-300 underline underline-offset-4 hover:text-neon"
-              >
-                {bootOpen ? "Hide boot sequence" : "Show boot sequence"}
-              </button>
-              <div id={bootId} hidden={!bootOpen}>
-                {bootOpen && <BootSequence />}
               </div>
             </div>
           </TerminalWindow>
