@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+const driveResumeUrl =
+  "https://drive.google.com/uc?export=download&id=1LcE_9l2NX2pn9ur5zXEzsKoQFwcTpfIz";
+
 test.beforeEach(async ({ context, baseURL }) => {
   const origin = new URL(baseURL ?? "").origin;
   await context.route("**/*", (route) =>
@@ -16,17 +19,11 @@ test("first visit exposes projects and the resume with the boot sequence closed"
   const resume = hero.getByRole("link", { name: "Download Resume" });
   const boot = hero.getByRole("button", { name: "Show boot sequence" });
 
-  await expect(hero.getByText("Software Development Engineer 2 at Evertz Microsystems")).toBeVisible();
+  await expect(hero.getByText("Backend Engineer · Python, Java, AWS")).toBeVisible();
   await expect(projects).toBeInViewport();
   await expect(resume).toBeInViewport();
   await expect(boot).toHaveAttribute("aria-expanded", "false");
   await expect(hero.getByText(/Booting riyan-os/)).toHaveCount(0);
-
-  const downloading = page.waitForEvent("download");
-  await resume.click();
-  const download = await downloading;
-  expect(download.suggestedFilename()).toBe("riyan-ahmad-resume.pdf");
-  expect(await download.failure()).toBeNull();
 
   await boot.press("Enter");
   await expect(hero.getByText(/Reached target Multi-User System/)).toBeVisible();
@@ -35,6 +32,31 @@ test("first visit exposes projects and the resume with the boot sequence closed"
 
   await projects.click();
   await expect(page).toHaveURL(/#projects$/);
+});
+
+test("the hero, navigation, and terminal link to the Drive resume download", async ({ context, page }) => {
+  await context.route(driveResumeUrl, (route) =>
+    route.fulfill({
+      contentType: "application/pdf",
+      headers: { "content-disposition": 'attachment; filename="riyan-ahmad-resume.pdf"' },
+      body: "%PDF-1.4\n",
+    }),
+  );
+
+  await page.goto("./");
+  const resume = page.getByRole("link", { name: "Download Resume" });
+  await expect(resume).toHaveAttribute("href", driveResumeUrl);
+  await expect(page.getByRole("link", { name: "CV", exact: true })).toHaveAttribute("href", driveResumeUrl);
+
+  const heroDownload = page.waitForEvent("download");
+  await resume.click();
+  expect((await heroDownload).suggestedFilename()).toBe("riyan-ahmad-resume.pdf");
+
+  const terminalDownload = page.waitForEvent("download");
+  const input = page.getByRole("textbox", { name: "Terminal input" });
+  await input.fill("resume");
+  await input.press("Enter");
+  expect((await terminalDownload).url()).toBe(driveResumeUrl);
 });
 
 test.describe("motion enabled", () => {
@@ -107,7 +129,7 @@ test("project cards open by title, body and keyboard, and return focus on close"
   const streamVault = projects.getByRole("button", { name: "StreamVault", exact: true });
   const streamVaultDialog = page.getByRole("dialog", { name: "StreamVault" });
   // Dispatch a pointer click through the card's stretched button.
-  await projects.getByText(/High-performance video streaming with/).click({ force: true });
+  await projects.getByText(/Uploads enter a background processing pipeline/).click({ force: true });
   await expect(streamVaultDialog).toBeVisible();
   await page.mouse.click(5, 5);
   await expect(streamVaultDialog).toBeHidden();

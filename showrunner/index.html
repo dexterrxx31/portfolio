@@ -99,6 +99,13 @@
             origin reads the compiled cycle snapshot. The Go tests compare its playlist
             output byte for byte against fixtures from the Python renderer.
           </p>
+          <p class="mt-3 leading-relaxed text-muted">
+            In the <a href="https://github.com/dexterrxx31/showrunner#performance-the-go-manifest-origin" class="text-neon underline underline-offset-4">documented benchmark</a>,
+            the Go origin served about 147,000 playlist requests per second at 0.5 ms
+            median latency. The Python origin served about 8,900 at 7.6 ms. The test
+            used one process per origin and 64 concurrent connections against a
+            single channel on Apple Silicon.
+          </p>
         </section>
 
         <section aria-labelledby="tradeoff" class="mt-10 max-w-3xl">

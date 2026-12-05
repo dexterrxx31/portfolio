@@ -8,18 +8,18 @@ import { education } from "../data/experience";
 const facts = [
   {
     icon: Radio,
-    title: "Broadcast tech",
-    text: "Media & playout systems at Evertz, the backbone of live TV.",
+    title: "Broadcast playout",
+    text: "WebSocket APIs for managing playlists and putting content on air.",
   },
   {
     icon: Cloud,
-    title: "Cloud native",
-    text: "Event-driven on AWS: Lambda, SNS/SQS, Step Functions, CloudFormation.",
+    title: "Event-driven workflows",
+    text: "AWS pipelines with payload validation, retries, and dead-letter queues.",
   },
   {
     icon: Sparkles,
-    title: "Agentic AI",
-    text: "Building LLM-driven systems like showrunner, an AI-programmed TV channel.",
+    title: "Validated AI workflows",
+    text: "In showrunner, Claude proposes a schedule that the playout service validates before it airs.",
   },
 ];
 
@@ -69,28 +69,16 @@ export default function About() {
           className="space-y-4 text-lg leading-relaxed text-muted lg:col-span-3"
         >
           <p>
-            I&apos;m an <span className="text-white">SDE-2</span> at{" "}
-            <span className="text-white">Evertz Microsystems</span>, building the
-            software that keeps broadcast and media pipelines running, including content
-            workflows, WebSocket-driven playlist management, and event-driven
-            microservices on <span className="text-white">AWS</span> (Lambda,
-            SNS/SQS, Step Functions, S3, CloudFormation).
+            At <span className="text-white">Evertz Microsystems</span>, I owned a
+            multi-tenant Python service from API design and data modeling through
+            deployment, monitoring, and production support. I also built Java and
+            Spring Boot features for live broadcast playout.
           </p>
           <p>
-            I&apos;m equally at home in{" "}
-            <span className="text-white">Java / Spring Boot</span> and{" "}
-            <span className="text-white">Python</span>, designing APIs, wiring
-            up AWS services, and lately building with{" "}
-            <span className="text-neon">agentic AI</span>. Whatever the stack, I
-            optimize for the same thing: systems that stay reliable when it
-            matters most.
-          </p>
-          <p>
-            I&apos;ve led two high-priority features, a content registration
-            workflow and a purging system, to delivery{" "}
-            <span className="text-white">ahead of schedule</span>. Off the clock
-            I ship side projects (React / Next.js), tinker with Linux, and shoot
-            photography.
+            My recent work includes moving legacy workflows to Kubernetes and
+            coordinating job state across services. In my own projects, I apply
+            the same approach to media processing and AI-assisted workflows by
+            making inputs, state transitions, and failure paths explicit.
           </p>
         </motion.div>
       </div>

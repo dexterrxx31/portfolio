@@ -20,11 +20,12 @@ const gh = (repo: string) => `https://github.com/dexterrxx31/${repo}`;
 export const featuredProjects: Project[] = [
   {
     name: "showrunner",
-    tagline: "An AI-programmed linear TV channel",
+    tagline: "Deterministic HLS playout with AI-assisted scheduling",
     description:
-      "A cloud playout engine that turns a media library into a 24/7 HLS live stream with Claude as the programming director. A stateless manifest generator maps wall clock + schedule onto pre-cut segments (the same manifest-stitching architecture behind Pluto-style FAST channels), so replicas agree byte-for-byte and horizontal scaling is free.",
+      "Turns a media library into a 24/7 HLS channel. FFmpeg segments assets at ingest, and a stateless origin derives each playlist from the channel schedule and wall clock so replicas agree on what is on air.",
     tech: [
       "Python",
+      "Go",
       "FastAPI",
       "ffmpeg",
       "HLS",
@@ -37,13 +38,12 @@ export const featuredProjects: Project[] = [
     caseStudy: "showrunner/",
     flagship: true,
     overview:
-      "showrunner turns a media library into a 24/7 broadcast TV channel, with Claude as the programming director. No video is processed at playout time. Assets are normalized to one spec and pre-cut into HLS segments at ingest, and the \"channel\" is a stateless manifest generator that maps wall clock + schedule onto those pre-cut segments.",
+      "A linear channel has to agree on what's on air after a restart or when requests reach different replicas. showrunner normalizes media once at ingest and derives the playlist from the clock and a validated schedule.",
     architecture: [
-      "Every HLS playlist is a pure function of (epoch, catalog, schedule, wall clock), the same manifest-stitching approach behind Pluto-style FAST channels.",
-      "Because manifests are deterministic, replicas agree byte-for-byte, restarts can't drift the channel, and horizontal scaling is essentially free.",
-      "Ingest pipeline normalizes uploads to a uniform spec and pre-cuts them into HLS segments; runs in-process by default or routes to a Celery worker.",
-      "Claude acts as programming director: a natural-language brief → a validated, gapless broadcast schedule.",
-      "Segments served from local disk in dev, or MinIO/S3 in production with nginx/CDN in front.",
+      "The Python control plane validates schedules and compiles a cycle snapshot. The Go origin can serve playlists from that snapshot on the request path.",
+      "The epoch, catalog, schedule, and wall clock determine each playlist. Replicas with the same inputs return byte-identical manifests.",
+      "Claude proposes schedules through tool calls. Server-side validation checks overlaps, bounds, and filler before a schedule can go on air.",
+      "Ingest runs in-process or through Celery. Segments are stored locally or in MinIO/S3 for delivery.",
     ],
     features: [
       "Live HLS playlist (sliding window) with on-air / up-next JSON",
@@ -55,9 +55,9 @@ export const featuredProjects: Project[] = [
   },
   {
     name: "StreamVault",
-    tagline: "Full-stack video streaming platform",
+    tagline: "Byte-range video playback with asynchronous processing",
     description:
-      "High-performance video streaming with a glass-style UI and a Spring Boot backend with JWT authentication, protected routes, multipart uploads with real-time progress, and metadata management.",
+      "A Spring Boot and Angular video platform. Uploads enter a background processing pipeline, and HTTP byte ranges let the player seek without fetching the entire video.",
     tech: [
       "Java",
       "Spring Boot 3.4",
@@ -65,22 +65,24 @@ export const featuredProjects: Project[] = [
       "JWT",
       "Spring Data JPA",
       "Angular",
-      "REST APIs",
+      "PostgreSQL",
+      "FFmpeg",
+      "Whisper",
+      "Claude API",
     ],
     repo: gh("streamvault"),
     overview:
-      "StreamVault is a high-performance, full-stack video streaming platform pairing a glass-style UI with a Spring Boot backend for secure video management, large uploads and smooth playback.",
+      "StreamVault separates upload, processing, and playback. Users can see processing status after upload and seek through ready videos using the browser's native player.",
     architecture: [
-      "Three-tier: Angular frontend ⟷ Spring Boot REST API ⟷ relational database via JPA / Hibernate.",
-      "Stateless JWT authentication with Spring Security with encrypted tokens, protected routes, and session persistence via stored tokens.",
-      "Dedicated multipart handling for high-speed uploads of large video files, with real-time progress.",
-      "Precise metadata tracking (title, size, format) persisted through Spring Data JPA.",
+      "Spring Security protects video management routes. Spring Data JPA persists video records and processing state in PostgreSQL.",
+      "A background pipeline moves uploads from PROCESSING to READY or FAILED. FFmpeg extracts duration, resolution, and a poster frame.",
+      "The playback endpoint returns HTTP 206 for byte-range requests, supporting seeking in large files.",
+      "When configured, whisper.cpp generates WebVTT captions and Claude suggests metadata, chapters, and summaries. The core pipeline also runs with those steps disabled.",
     ],
     features: [
-      "JWT login with protected dashboard & player",
-      "High-speed multipart uploads with progress indicators",
-      "Video metadata storage & management",
-      "Immersive, high-quality streaming playback",
+      "Multipart uploads with progress and processing status",
+      "Seekable playback and optional closed captions",
+      "Reviewable AI metadata suggestions and chapter markers",
     ],
   },
   {

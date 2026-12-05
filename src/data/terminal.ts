@@ -4,6 +4,8 @@ import { skillGroups } from "./skills";
 import { hobbies } from "./hobbies";
 import { photos } from "./photos";
 
+const [latestRole] = experience;
+
 export interface CommandResult {
   lines: string[];
   /** Special side effects the Terminal component intercepts. */
@@ -56,8 +58,8 @@ const NEOFETCH: string[] = [
   "        _nnnn_          riyan@portfolio",
   "       dGGGGMMb         ----------------",
   "      @p~qp~~qMb        OS: riyan-os (backend edition)",
-  "      M|@||@) M|        Host: Evertz Microsystems",
-  "      @,----.JM|        Role: Software Development Engineer 2",
+  `      M|@||@) M|        Experience: ${latestRole.company}`,
+  "      @,----.JM|        Focus: Backend and distributed systems",
   "     JS^\\__/  qKL       Shell: bash + fastapi",
   "    dZP        qKRb     Cloud: AWS (Lambda·S3·EC2·DynamoDB)",
   "   dZP          qKKb    Lang: Python · Java · C++ · TS",
@@ -71,12 +73,13 @@ const NEOFETCH: string[] = [
 function jsonProfile(): string[] {
   const obj = {
     name: "Riyan Ahmad",
-    role: "Software Development Engineer 2",
-    company: "Evertz Microsystems",
+    role: latestRole.role,
+    company: latestRole.company,
+    employment_period: latestRole.period,
     location: "India",
-    focus: ["backend", "cloud", "broadcast/media"],
+    focus: ["backend", "distributed systems", "broadcast/media"],
     stack: {
-      languages: ["Python", "Java", "C", "C++", "TypeScript"],
+      languages: ["Python", "Java", "Go", "TypeScript", "SQL"],
       cloud: ["AWS Lambda", "S3", "EC2", "DynamoDB", "Step Functions"],
       frameworks: ["Spring Boot", "Next.js", "React", "FastAPI", "Django"],
     },
@@ -100,7 +103,7 @@ export function runCommand(raw: string): CommandResult {
     return {
       lines: [
         "Riyan Ahmad, backend and cloud engineer.",
-        "I build the software behind live television at Evertz Microsystems.",
+        "My work at Evertz spans multi-tenant APIs, broadcast workflows, and distributed job execution.",
       ],
     };
   if (lower === "ls" || lower === "ls -la")
@@ -108,17 +111,17 @@ export function runCommand(raw: string): CommandResult {
       lines: [
         "drwxr-xr-x  about.md      experience/   projects/",
         "drwxr-xr-x  skills/       hobbies/      photography/",
-        "-rw-r--r--  resume.pdf    contact.sh",
+        "-rwxr-xr-x  resume        contact.sh",
       ],
     };
   if (lower === "cat about.md")
     return {
       lines: [
         "# About",
-        "SDE-2 at Evertz Microsystems building broadcast and media pipelines:",
-        "content workflows, WebSocket playlist management, and event-driven",
-        "microservices on AWS. Contract-first (OpenAPI/AsyncAPI); Java/Spring",
-        "Boot + Python, and increasingly agentic AI.",
+        "I build and operate backend systems for media workflows.",
+        "At Evertz, I owned a multi-tenant Python service and delivered Java",
+        "WebSocket features for broadcast playout. I also built event-driven",
+        "processing on AWS and distributed job coordination on Kubernetes.",
       ],
     };
   if (lower === "skills")
@@ -154,7 +157,7 @@ export function runCommand(raw: string): CommandResult {
       ],
     };
   if (lower === "resume" || lower === "cat resume.pdf" || lower === "./resume")
-    return { lines: ["fetching resume.pdf …", "download started ↓"], action: "resume" };
+    return { lines: ["Opening resume download on Google Drive."], action: "resume" };
   if (lower === "social" || lower === "links")
     return { lines: [`github:   ${githubProfile}`, `linkedin: ${linkedinProfile}`, `email:    ${email}`] };
   if (lower.startsWith("echo ")) return { lines: [input.slice(5)] };

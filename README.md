@@ -27,7 +27,7 @@ npm test
 - Update projects, experience, skills, hobbies, and photos in `src/data/`.
 - Replace the profile photo at `public/profile.png`.
 - Add gallery images using the steps in [the photo guide](public/photos/README.md).
-- Replace the downloadable resume at `public/resume.pdf`.
+- Update the Google Drive resume download link in `src/data/profile.ts`.
 - Edit the [showrunner case study](showrunner/index.html) and its media under `public/showrunner/`.
 
 ## Deploy

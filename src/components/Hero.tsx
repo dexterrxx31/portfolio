@@ -6,16 +6,15 @@ import BootSequence from "./BootSequence";
 import TerminalWindow from "./TerminalWindow";
 import { useTypingEffect } from "../hooks/useTypingEffect";
 import { githubProfile, linkedinProfile } from "../data/projects";
+import { resumeDownloadUrl } from "../data/profile";
 
 const Globe = lazy(() => import("./Globe"));
 
 const phrases = [
-  "Backend & Cloud on AWS",
-  "Broadcast / Media Streaming Tech",
-  "REST · WebSockets · OpenAPI",
+  "Multi-tenant APIs",
+  "Event-driven services on AWS",
+  "Distributed jobs on Kubernetes",
 ];
-
-const resumeUrl = `${import.meta.env.BASE_URL}resume.pdf`;
 
 function Avatar() {
   const [failed, setFailed] = useState(false);
@@ -85,12 +84,12 @@ export default function Hero() {
           Riyan <span className="text-gradient">Ahmad</span>
         </h1>
         <p className="mt-4 font-mono text-sm text-white sm:text-base">
-          Software Development Engineer 2 at Evertz Microsystems
+          Backend Engineer · Python, Java, AWS
         </p>
         <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-          I build the backend of live television, from cloud playout and media
-          APIs to event-driven microservices on AWS. Off the clock I ship side
-          projects, tinker with Linux, and shoot photography.
+          I build and operate backend systems for media workflows. My work spans
+          multi-tenant APIs, event-driven processing on AWS, and distributed job
+          orchestration on Kubernetes.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -102,8 +101,9 @@ export default function Hero() {
             <span className="absolute inset-0 -z-10 rounded-lg bg-gradient-to-r from-cyan-500 to-violet-500 opacity-50 blur-lg transition-opacity group-hover:opacity-80" />
           </a>
           <a
-            href={resumeUrl}
-            download="riyan-ahmad-resume.pdf"
+            href={resumeDownloadUrl}
+            target="_blank"
+            rel="noreferrer"
             className="flex items-center gap-2 rounded-lg border border-neon/40 bg-cyan-500/5 px-6 py-3 font-mono text-sm text-neon transition-all hover:border-neon/70 hover:bg-cyan-500/10"
           >
             <Download size={16} /> Download Resume

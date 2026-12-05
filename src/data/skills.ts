@@ -6,7 +6,7 @@ export interface SkillGroup {
 export const skillGroups: SkillGroup[] = [
   {
     title: "Languages",
-    skills: ["Python", "Java", "C", "C++", "JavaScript", "TypeScript", "SQL"],
+    skills: ["Python", "Java", "SQL", "Go", "TypeScript", "JavaScript", "C", "C++"],
   },
   {
     title: "Cloud & AWS",
@@ -31,13 +31,16 @@ export const skillGroups: SkillGroup[] = [
   {
     title: "Tools & Practices",
     skills: [
-      "Agentic AI",
       "REST APIs",
       "WebSockets",
       "OpenAPI / AsyncAPI",
       "Kubernetes",
       "GitHub Actions",
       "MariaDB",
+      "PostgreSQL",
+      "OpenTelemetry",
+      "RabbitMQ",
+      "AI tool calling",
       "Mabl E2E",
       "Linux",
       "Git",

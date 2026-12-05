@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import SectionHeading from "./SectionHeading";
 import TerminalWindow from "./TerminalWindow";
 import { runCommand, AUTOCOMPLETE } from "../data/terminal";
+import { resumeDownloadUrl } from "../data/profile";
 
 interface Entry {
   prompt: string;
@@ -18,10 +19,6 @@ const WELCOME: Entry = {
     "Type 'help' to see what I can do, or 'neofetch' for a system card.",
   ],
 };
-
-function resumeUrl() {
-  return `${import.meta.env.BASE_URL}resume.pdf`;
-}
 
 export default function Terminal() {
   const [history, setHistory] = useState<Entry[]>([WELCOME]);
@@ -45,8 +42,9 @@ export default function Terminal() {
     }
     if (result.action === "resume") {
       const a = document.createElement("a");
-      a.href = resumeUrl();
-      a.download = "riyan-ahmad-resume.pdf";
+      a.href = resumeDownloadUrl;
+      a.target = "_blank";
+      a.rel = "noreferrer";
       a.click();
     }
     if (value.trim()) setCmdHistory((prev) => [...prev, value]);

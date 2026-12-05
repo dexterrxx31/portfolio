@@ -3,8 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Download, Menu, Moon, Sun, X } from "lucide-react";
 import { useActiveSection } from "../hooks/useActiveSection";
 import { useTheme } from "../hooks/useTheme";
-
-const resumeUrl = `${import.meta.env.BASE_URL}resume.pdf`;
+import { resumeDownloadUrl } from "../data/profile";
 
 const sections = [
   { id: "about", label: "About" },
@@ -68,8 +67,9 @@ export default function Navbar() {
           ))}
           <li>
             <a
-              href={resumeUrl}
-              download="riyan-ahmad-resume.pdf"
+              href={resumeDownloadUrl}
+              target="_blank"
+              rel="noreferrer"
               className="ml-1 flex items-center gap-1.5 rounded-md border border-neon/40 px-3 py-2 font-mono text-sm text-neon transition-all hover:border-neon/70 hover:bg-cyan-500/10"
             >
               <Download size={14} /> CV
