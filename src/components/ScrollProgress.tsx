@@ -11,7 +11,7 @@ interface Spark {
 let sparkId = 0;
 const NEON = ["#22d3ee", "#34d399", "#a78bfa", "#f472b6"];
 
-/** Vertical scroll-progress beam on the left edge — fills top→bottom on scroll
+/** Vertical scroll-progress beam on the left edge fills from top to bottom
  *  and sheds neon sparkles from its head as it travels. */
 export default function ScrollProgress() {
   const { scrollYProgress } = useScroll();

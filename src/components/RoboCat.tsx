@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 type CatState = "walk" | "idle" | "sleep";
 
 const NAP_DELAY = 15000; // ms of no activity before napping
-const SPEED = 60; // px per second — a slow, lazy walk
+const SPEED_PX_PER_SECOND = 60;
 const STOP_DIST = 100; // stops this far from the pointer (keeps its distance)
 const START_DIST = 155; // won't bother moving until the pointer is this far (lazy)
 
@@ -72,10 +72,10 @@ export default function RoboCat() {
         if (stateRef.current !== "sleep") {
           // hysteresis: only start walking once the pointer wanders far off,
           // then keep walking until we've arrived near STOP_DIST (+ a small
-          // band so it settles instead of creeping forever — lets it nap).
+          // band so it settles and can nap).
           if (walking.current ? dist > STOP_DIST + 2 : dist > START_DIST) {
             walking.current = true;
-            const step = Math.min((SPEED * dt) / 1000, dist - STOP_DIST);
+            const step = Math.min((SPEED_PX_PER_SECOND * dt) / 1000, dist - STOP_DIST);
             pos.current.x += (dx / dist) * step;
             pos.current.y += (dy / dist) * step;
             if (Math.abs(dx) > 2) dir.current = dx > 0 ? 1 : -1;

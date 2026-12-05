@@ -3,7 +3,7 @@ interface IconProps {
   className?: string;
 }
 
-/* Brand icons removed from lucide-react v1 — inlined here. */
+/* lucide-react v1 does not include these brand icons. */
 
 export function GithubIcon({ size = 20, className }: IconProps) {
   return (

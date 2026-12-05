@@ -9,7 +9,7 @@ const facts = [
   {
     icon: Radio,
     title: "Broadcast tech",
-    text: "Media & playout systems at Evertz — the backbone of live TV.",
+    text: "Media & playout systems at Evertz, the backbone of live TV.",
   },
   {
     icon: Cloud,
@@ -19,7 +19,7 @@ const facts = [
   {
     icon: Sparkles,
     title: "Agentic AI",
-    text: "Building LLM-driven systems — like showrunner, an AI-programmed TV channel.",
+    text: "Building LLM-driven systems like showrunner, an AI-programmed TV channel.",
   },
 ];
 
@@ -71,7 +71,7 @@ export default function About() {
           <p>
             I&apos;m an <span className="text-white">SDE-2</span> at{" "}
             <span className="text-white">Evertz Microsystems</span>, building the
-            software that keeps broadcast and media pipelines running — content
+            software that keeps broadcast and media pipelines running, including content
             workflows, WebSocket-driven playlist management, and event-driven
             microservices on <span className="text-white">AWS</span> (Lambda,
             SNS/SQS, Step Functions, S3, CloudFormation).
@@ -79,15 +79,15 @@ export default function About() {
           <p>
             I&apos;m equally at home in{" "}
             <span className="text-white">Java / Spring Boot</span> and{" "}
-            <span className="text-white">Python</span> — designing APIs, wiring
+            <span className="text-white">Python</span>, designing APIs, wiring
             up AWS services, and lately building with{" "}
             <span className="text-neon">agentic AI</span>. Whatever the stack, I
             optimize for the same thing: systems that stay reliable when it
             matters most.
           </p>
           <p>
-            I&apos;ve led two high-priority features — a content registration
-            workflow and a purging system — to delivery{" "}
+            I&apos;ve led two high-priority features, a content registration
+            workflow and a purging system, to delivery{" "}
             <span className="text-white">ahead of schedule</span>. Off the clock
             I ship side projects (React / Next.js), tinker with Linux, and shoot
             photography.

@@ -99,7 +99,7 @@ export function runCommand(raw: string): CommandResult {
   if (lower === "whoami")
     return {
       lines: [
-        "riyan — backend & cloud engineer.",
+        "Riyan Ahmad, backend and cloud engineer.",
         "I build the software behind live television at Evertz Microsystems.",
       ],
     };
@@ -115,7 +115,7 @@ export function runCommand(raw: string): CommandResult {
     return {
       lines: [
         "# About",
-        "SDE-2 at Evertz Microsystems building broadcast/media pipelines —",
+        "SDE-2 at Evertz Microsystems building broadcast and media pipelines:",
         "content workflows, WebSocket playlist management, and event-driven",
         "microservices on AWS. Contract-first (OpenAPI/AsyncAPI); Java/Spring",
         "Boot + Python, and increasingly agentic AI.",
@@ -128,7 +128,7 @@ export function runCommand(raw: string): CommandResult {
   if (lower === "projects")
     return {
       lines: [
-        ...featuredProjects.map((p) => `★ ${p.name.padEnd(16)} ${p.tagline}`),
+        ...featuredProjects.map((p) => `* ${p.name.padEnd(16)} ${p.tagline}`),
         "",
         "more: " + honorableMentions.map((m) => m.name).join(", "),
       ],
@@ -141,7 +141,7 @@ export function runCommand(raw: string): CommandResult {
     return { lines: hobbies.map((h) => `~/hobbies/${h.slug.padEnd(14)} ${h.blurb}`) };
   if (lower === "photography")
     return {
-      lines: [`${photos.length} frames in ~/photography/`, "scroll down to the gallery to view them.", ...photos.map((p) => `  📷 ${p.title}`)],
+      lines: [`${photos.length} frames in ~/photography/`, "scroll down to the gallery to view them.", ...photos.map((p) => `  ${p.title}`)],
     };
   if (lower === "neofetch" || lower === "screenfetch") return { lines: NEOFETCH };
   if (lower === "curl /api/about" || lower === "curl /api/about.json" || lower === "wget /api/about")
@@ -159,8 +159,8 @@ export function runCommand(raw: string): CommandResult {
     return { lines: [`github:   ${githubProfile}`, `linkedin: ${linkedinProfile}`, `email:    ${email}`] };
   if (lower.startsWith("echo ")) return { lines: [input.slice(5)] };
   if (lower.startsWith("sudo"))
-    return { lines: ["riyan is not in the sudoers file. This incident will be reported. 🚨"] };
-  if (lower === "exit") return { lines: ["nice try — you can't exit greatness 😎"] };
+    return { lines: ["riyan is not in the sudoers file. This incident will be reported."] };
+  if (lower === "exit") return { lines: ["You can keep browsing or close the tab."] };
 
   return {
     lines: [`command not found: ${input}`, "type 'help' for a list of commands."],

@@ -8,7 +8,7 @@ export default function Hobbies() {
     <section id="hobbies" className="mx-auto max-w-6xl px-6 py-28">
       <SectionHeading index="06" title="Hobbies" />
       <p className="mb-10 max-w-2xl text-muted">
-        <span className="font-mono text-neon">$</span> ls ~/hobbies — what I get
+        <span className="font-mono text-neon">$</span> ls ~/hobbies | what I get
         up to when the build is green.
       </p>
 

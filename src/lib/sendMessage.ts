@@ -23,7 +23,7 @@ const isConfigured = emailConfigured;
 function mailtoFallback(payload: MessagePayload) {
   const subject = encodeURIComponent(`Portfolio message from ${payload.name}`);
   const body = encodeURIComponent(
-    `${payload.message}\n\n— ${payload.name} (${payload.email})`,
+    `${payload.message}\n\nFrom ${payload.name} (${payload.email})`,
   );
   window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
 }
@@ -39,7 +39,7 @@ export async function sendMessage(payload: MessagePayload): Promise<void> {
     return;
   }
 
-  // FormData (multipart) is Web3Forms' primary method — a "simple" request,
+  // Multipart form data uses a simple CORS request,
   // so it skips the CORS preflight and is the most compatible from static sites.
   const form = new FormData();
   form.append("access_key", WEB3FORMS_ACCESS_KEY);
